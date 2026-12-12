@@ -11,7 +11,7 @@ const dbConfig = {
     password: process.env.DBPASSWD,
     database: process.env.DATABASE,
     connectionLimit: 5,
-    dataStrings: true
+    dateStrings: true
 };
 
 // 데이터베이스 연결 풀 생성
