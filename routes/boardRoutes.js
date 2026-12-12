@@ -27,7 +27,7 @@ router.route('/write')
     }
 });
 // 글 목록
-router.route('/list/{*page}') // 선택적 파라메터로 page 받기
+router.route('/list{/*page}') // 선택적 파라메터로 page 받기
 .get(async (req, res)=>{
     let page = req.params.page || 0; // 페이지 받기
     // 변수 설정
