@@ -1,30 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글수정</title>
+    <title>글수정 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/photos.css">
+    <link rel="stylesheet" href="/css/notification.css">
+    <style>
+        #boardForm .post-error {
+            display: block;
+            margin-top: 6px;
+            color: #bd2637;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        #boardForm .post-error:empty { display: none; }
+        #boardForm [aria-invalid="true"] { border-color: #bd2637; }
+    </style>
 </head>
 <body>
-    <h1>글수정</h1>
-    <form name="edit" action="" method="post">
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><input type="text" name="userid" value="<%= row.userid %>" readonly required></td>
-            </tr>
-             <tr>
-                <td>제목</td>
-                <td><input type="text" name="title" placeholder="제목 입력" value="<%= row.title %>" required></td>
-            </tr>
-             <tr>
-                <td>내용</td>
-                <td><textarea name="content" cols="30" rows="10" required><%= row.content %></textarea></td>
-             </tr>
-            <tr>
-                <td colspan="2"><input type="reset" value="취소" onclick="history.go(-1)"> <input type="submit" value="수정"></td>
-            </tr>
-        </table>
-    </form>
+    <%- include('header') %>
+
+    <main class="medium">
+        <form class="card" name="edit" id="boardForm" action="" method="post" enctype="multipart/form-data">
+            <small>자유게시판</small>
+            <h1>글수정</h1>
+
+            <label>
+                작성자
+                <input type="text" name="userid" value="<%= row.userid %>" readonly>
+            </label>
+
+            <label>
+                제목
+                <input type="text" name="title" aria-describedby="titleError"
+                       value="<%= row.title %>" placeholder="제목을 입력하세요" required>
+                <span class="post-error" id="titleError" aria-live="polite"></span>
+            </label>
+
+            <label>
+                내용
+                <textarea name="content" rows="10" aria-describedby="contentError"
+                          placeholder="내용을 입력하세요" required><%= row.content %></textarea>
+                <span class="post-error" id="contentError" aria-live="polite"></span>
+            </label>
+
+            <section class="photo-box" aria-label="사진 첨부">
+                <div class="photo-line">
+                    <strong>사진 첨부 <span id="photoCount" aria-live="polite"></span></strong>
+                    <button type="button" id="addPhoto">＋ 사진 추가</button>
+                </div>
+                <input type="file" id="picker" hidden multiple accept="image/jpeg,image/png,image/webp">
+                <div class="photo-hint">JPG · PNG · WEBP / 장당 최대 5MB / 최대 5장</div>
+                <div class="photo-grid" id="preview">
+                    <% for (const image of images) { %>
+                        <div class="photo-thumb" data-id="<%= image.idx %>">
+                            <img src="/board/image/<%= image.idx %>" alt="기존 첨부 사진">
+                            <button type="button" aria-label="기존 사진 삭제">×</button>
+                        </div>
+                    <% } %>
+                </div>
+                <div id="photoError" class="post-error" role="alert"></div>
+            </section>
+
+            <div class="actions">
+                <a class="btn pale"
+                   href="/board/view/<%= row.idx %>?page=<%= returnPage %><%= searchQuery ? '&' + searchQuery : '' %>">취소</a>
+                <button type="submit" class="btn">수정</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        (() => {
+            const form = document.getElementById('boardForm');
+            const fields = [
+                [form.elements.namedItem('title'), '제목을 입력해 주세요.'],
+                [form.elements.namedItem('content'), '내용을 입력해 주세요.']
+            ];
+
+            function showError(field, message) {
+                document.getElementById(field.name + 'Error').textContent = message;
+                if (message) field.setAttribute('aria-invalid', 'true');
+                else field.removeAttribute('aria-invalid');
+            }
+
+            for (const [field] of fields) {
+                field.addEventListener('input', () => {
+                    if (field.value.trim()) showError(field, '');
+                });
+            }
+
+            form.addEventListener('submit', event => {
+                let firstInvalid = null;
+                for (const [field, message] of fields) {
+                    const blank = !field.value.trim();
+                    showError(field, blank ? message : '');
+                    if (blank && !firstInvalid) firstInvalid = field;
+                }
+                if (firstInvalid) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    firstInvalid.focus();
+                }
+            }, true);
+
+            form.addEventListener('reset', event => {
+                queueMicrotask(() => {
+                    if (!event.defaultPrevented) {
+                        for (const [field] of fields) showError(field, '');
+                    }
+                });
+            });
+            form.noValidate = true;
+        })();
+    </script>
+<script src="/js/postPhotos.js?v=2"></script>
 </body>
 </html>

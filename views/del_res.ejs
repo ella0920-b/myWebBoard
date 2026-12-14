@@ -1,18 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글삭제</title>
+    <title>글삭제 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글삭제</h1>
-    <% if ( error ) { %>
-        <p style="color: red;">글 삭제 오류 입니다.</p>
-        <button onclick="history.go(-1)">돌아가기</button>
-    <% } else { %>
-        <p style="color: green;">글이 삭제되었습니다.</p>
-        <button onclick="location.href='/board/list'">목록</button>
-    <% } %>
+    <header>
+        <nav>
+            <a class="logo" href="/">su<span>:</span>on</a>
+            <a href="/board/list">자유게시판</a>
+        </nav>
+    </header>
+
+    <main class="compact">
+        <section class="card">
+            <small>자유게시판</small>
+
+            <% if(error) { %>
+                <h1>글 삭제 실패</h1>
+                <p>글 삭제 중 오류가 발생했습니다.</p>
+
+                <button class="btn full" onclick="history.go(-1)">
+                    돌아가기
+                </button>
+            <% } else { %>
+                <h1>글 삭제 완료</h1>
+                <p>글이 정상적으로 삭제되었습니다.</p>
+
+                <a class="btn full" href="/board/list">
+                    목록으로
+                </a>
+            <% } %>
+        </section>
+    </main>
 </body>
 </html>

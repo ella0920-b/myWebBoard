@@ -1,18 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>로그인</title>
+    <title>로그인 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>로그인</h1>
-    <% if ( error ) { %>
-        <p><%= msg %></p>
-        <button onclick="history.go(-1)">이전으로</button>
-    <%} else { %>
-        <p><%= name %>님, 방문을 환영합니다!</p>
-        <button onclick="location.href='/users/info'">정보확인</button>
+    <header>
+        <nav>
+            <a class="logo" href="/">su<span>:</span>on</a>
+        </nav>
+    </header>
+
+    <% if(error) { %>
+
+        <main class="compact">
+            <section class="card">
+                <small>SU:ON COMMUNITY</small>
+                <h1>로그인 실패</h1>
+                <p><%= msg %></p>
+
+                <button class="btn full" onclick="history.go(-1)">
+                    이전으로
+                </button>
+            </section>
+        </main>
+
+    <% } else { %>
+
+        <!-- 추가 기능: 로그인 성공 시 아이디 저장 여부 확인 팝업 -->
+        <dialog id="savePopup" class="save-popup"
+                aria-labelledby="popupTitle">
+
+            <small>SU:ON COMMUNITY</small>
+
+            <h2 id="popupTitle">아이디를 저장하시겠습니까?</h2>
+
+            <p>
+                다음 로그인 시 아이디가 자동으로 입력됩니다.
+            </p>
+
+            <p class="popup-notice">
+                공용 PC에서는 저장하지 않는 것을 권장합니다.
+            </p>
+
+            <input type="hidden" id="loginUserid"
+                   value="<%= userid %>">
+
+            <div class="popup-buttons">
+                <button type="button" class="btn pale"
+                        onclick="cancelSave()">
+                    취소
+                </button>
+
+                <button type="button" class="btn"
+                        onclick="saveId()">
+                    저장
+                </button>
+            </div>
+
+        </dialog>
+
+        <noscript>
+            <a href="/board/list">게시판으로 이동</a>
+        </noscript>
+
+        <script>
+            const userid = document.getElementById('loginUserid').value;
+            const popup = document.getElementById('savePopup');
+
+            try {
+                const savedId = localStorage.getItem('savedUserid');
+
+                if(savedId === userid) {
+                    location.replace('/board/list');
+                } else {
+                    popup.showModal();
+                }
+            } catch(err) {
+                location.replace('/board/list');
+            }
+
+            function saveId() {
+                try {
+                    localStorage.setItem('savedUserid', userid);
+                } catch(err) {
+                    alert('아이디를 저장할 수 없습니다.');
+                }
+                location.replace('/board/list');
+            }
+
+            function cancelSave() {
+                location.replace('/board/list');
+            }
+
+            popup.addEventListener('cancel', function(event) {
+                event.preventDefault();
+                cancelSave();
+            });
+        </script>
+
     <% } %>
+
 </body>
 </html>

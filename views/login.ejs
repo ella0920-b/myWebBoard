@@ -1,26 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>로그인</title>
+    <title>로그인 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>로그인</h1>
-    <form name="login" action="" method="post">
-        <table>
-            <tr>
-                <td>아이디</td>
-                <td><input type="text" name="userid" placeholder="아이디 입력" required></td>
-            </tr>
-             <tr>
-                <td>암호</td>
-                <td><input type="password" name="passwd" placeholder="암호 입력" required></td>
-            </tr>
-            <tr>
-                <td colspan="2"><input type="reset" value="초기화"> <input type="submit" value="로그인"></td>
-            </tr>
-        </table>
-    </form>
+
+    <header>
+        <nav>
+            <a class="logo" href="/">su<span>:</span>on</a>
+        </nav>
+    </header>
+
+    <main class="compact">
+        <form class="card" name="login" action="" method="post">
+
+            <small>SU:ON COMMUNITY</small>
+            <h1>로그인</h1>
+
+            <label>
+                아이디
+                <input type="text" name="userid" id="userid"
+                       placeholder="아이디를 입력하세요"
+                       autocomplete="username" required>
+            </label>
+
+            <label>
+                비밀번호
+                <input type="password" name="passwd"
+                       placeholder="비밀번호를 입력하세요"
+                       autocomplete="current-password" required>
+            </label>
+
+            <button type="submit" class="btn full">
+                로그인
+            </button>
+
+            <div class="links">
+                <button type="reset">초기화</button>
+                <a href="/users/reg">회원가입</a>
+            </div>
+
+        </form>
+    </main>
+
+    <!-- 추가 기능: localStorage에 저장된 아이디 자동 입력 -->
+    <script>
+        try {
+            const savedId = localStorage.getItem('savedUserid');
+
+            if(savedId) {
+                document.getElementById('userid').value = savedId;
+            }
+        } catch(err) {
+            console.error('아이디 불러오기 오류:', err);
+        }
+    </script>
+
 </body>
 </html>

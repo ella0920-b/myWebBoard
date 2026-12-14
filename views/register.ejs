@@ -1,34 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>회원가입</title>
+    <title>회원가입 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>회원가입</h1>
-    <form name="reg" action="" method="post">
-        <table>
-            <tr>
-                <td>아이디</td>
-                <td><input type="text" name="userid" placeholder="사용할 아이디 입력" required></td>
-            </tr>
-             <tr>
-                <td>암호</td>
-                <td><input type="password" name="passwd" placeholder="사용할 암호 입력" required></td>
-            </tr>
-             <tr>
-                <td>이름</td>
-                <td><input type="text" name="name" placeholder="이름 입력" required></td>
-            </tr>
-             <tr>
-                <td>email</td>
-                <td><input type="text" name="email" placeholder="email주소 입력" required></td>
-            </tr>
-            <tr>
-                <td colspan="2"><input type="reset" value="초기화"> <input type="submit" value="가입"></td>
-            </tr>
-        </table>
-    </form>
+
+    <header>
+        <nav>
+            <a class="logo" href="/">su<span>:</span>on</a>
+            <a href="/users/login">로그인</a>
+        </nav>
+    </header>
+
+    <main class="compact">
+        <form class="card" name="reg" id="registerForm"
+              action="" method="post">
+
+            <small>SU:ON COMMUNITY</small>
+            <h1>회원가입</h1>
+
+            <label>
+                아이디
+                <input type="text" name="userid"
+                       placeholder="사용할 아이디를 입력하세요"
+                       autocomplete="username" required>
+            </label>
+
+            <label>
+                비밀번호
+                <input type="password" name="passwd" id="passwd"
+                       placeholder="사용할 비밀번호를 입력하세요"
+                       autocomplete="new-password" required>
+            </label>
+
+            <!-- 추가 기능 ⑦: 비밀번호 확인 입력창 -->
+            <label>
+                비밀번호 확인
+                <input type="password" name="passwdCheck" id="passwdCheck"
+                       placeholder="비밀번호를 다시 입력하세요"
+                       autocomplete="new-password"
+                       aria-describedby="passwordMessage" required>
+            </label>
+
+            <div id="passwordMessage" class="password-message"
+                 aria-live="polite"></div>
+
+            <label>
+                이름
+                <input type="text" name="name"
+                       placeholder="이름을 입력하세요"
+                       autocomplete="name" required>
+            </label>
+
+            <label>
+                이메일
+                <input type="email" name="email"
+                       placeholder="이메일 주소를 입력하세요"
+                       autocomplete="email" required>
+            </label>
+
+            <button type="submit" class="btn full">
+                회원가입
+            </button>
+
+            <div class="links">
+                <button type="reset">초기화</button>
+                <a href="/users/login">로그인</a>
+            </div>
+
+        </form>
+    </main>
+
+    <!-- 추가 기능 ⑦: 비밀번호 실시간 일치 여부 확인 및 회원가입 제한 -->
+    <script>
+        const passwd = document.getElementById('passwd');
+        const passwdCheck = document.getElementById('passwdCheck');
+        const passwordMessage = document.getElementById('passwordMessage');
+        const registerForm = document.getElementById('registerForm');
+
+        function checkPassword() {
+            if(passwdCheck.value === '') {
+                passwordMessage.textContent = '';
+                passwordMessage.className = 'password-message';
+                passwdCheck.setCustomValidity('');
+            } else if(passwd.value === passwdCheck.value) {
+                passwordMessage.textContent = '비밀번호가 일치합니다.';
+                passwordMessage.className = 'password-message match';
+                passwdCheck.setCustomValidity('');
+            } else {
+                passwordMessage.textContent = '비밀번호가 일치하지 않습니다.';
+                passwordMessage.className = 'password-message mismatch';
+                passwdCheck.setCustomValidity('비밀번호가 일치하지 않습니다.');
+            }
+        }
+
+        passwd.addEventListener('input', checkPassword);
+        passwdCheck.addEventListener('input', checkPassword);
+
+        registerForm.addEventListener('submit', function(event) {
+            checkPassword();
+
+            if(passwd.value !== passwdCheck.value) {
+                event.preventDefault();
+                passwdCheck.reportValidity();
+                passwdCheck.focus();
+            }
+        });
+
+        registerForm.addEventListener('reset', function() {
+            passwordMessage.textContent = '';
+            passwordMessage.className = 'password-message';
+            passwdCheck.setCustomValidity('');
+        });
+    </script>
+
 </body>
 </html>

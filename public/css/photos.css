@@ -1,0 +1,25 @@
+/* 추가 기능 ⑫ 사진 첨부, 미리보기와 확대 화면 */
+.photo-box { margin:24px 0; padding:18px; border:1px solid #d6e3ea; border-radius:14px; background:#f7fafc; color:#1d233b; }
+.photo-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+#photoCount { color:#34627d; margin-left:6px; font-size:14px; }
+#addPhoto { font:inherit; font-size:14px; font-weight:700; padding:9px 14px; color:#294d6b; background:white; border:1px solid #294d6b; border-radius:9px; cursor:pointer; }
+#addPhoto:hover { background:#e5f1f8; }
+#addPhoto:disabled { opacity:.5; cursor:default; }
+.photo-hint { margin-top:9px; font-size:13px; color:#52687c; }
+.photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr)); gap:12px; }
+.photo-thumb { position:relative; margin-top:14px; }
+#picker[hidden], .photo-thumb[hidden] { display:none; }
+.photo-thumb img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; }
+.photo-thumb button, .photo-viewer button { position:absolute; top:6px; right:6px; width:30px; height:30px; padding:0; background:#161f35da; border:1px solid #ffffff99; border-radius:50%; color:white; font:22px/1 sans-serif; cursor:pointer; }
+.photo-gallery { display:grid; gap:14px; margin:18px 0; }
+.photo-gallery a { display:block; cursor:zoom-in; }
+.photo-gallery img { display:block; max-width:100%; max-height:75vh; margin:auto; border-radius:12px; }
+.photo-viewer, .photo-confirm { margin:auto; padding:0; border:0; border-radius:16px; max-width:94vw; max-height:94vh; color:#1d233b; }
+.photo-viewer::backdrop, .photo-confirm::backdrop { background:#11182ac9; }
+.photo-viewer img { display:block; max-width:94vw; max-height:92vh; object-fit:contain; }
+.photo-viewer button { width:42px; height:42px; font-size:28px; }
+.photo-confirm { padding:28px; width:min(400px,90vw); box-sizing:border-box; }
+.photo-confirm h2 { margin:0; font-size:20px; }
+.photo-confirm p { margin:14px 0 24px; line-height:1.65; word-break:keep-all; }
+.photo-confirm div { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.photo-icon { display:inline-block; vertical-align:-.15em; margin-left:4px; color:#34627d; }

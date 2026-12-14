@@ -8,11 +8,19 @@ router.route('/reg')
     res.render('register');
 })
 .post(async(req,res)=>{
-    // post data 얻기
-    const {userid, passwd, name, email} = req.body;
-    if( !userid || !passwd || !name || !email ) {
+       // 추가 기능: 서버에서 비밀번호 일치 여부 확인
+    const {userid, passwd, passwdCheck, name, email} = req.body;
+
+    if(!userid || !passwd || !passwdCheck || !name || !email) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
-    } 
+    }
+
+    if(passwd !== passwdCheck) {
+        return res.render('register_res', {
+            error: true,
+            msg: '비밀번호가 일치하지 않습니다.'
+        });
+    }
     // mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
     // 아이디 중복 여부 확인
@@ -65,7 +73,13 @@ router.route('/login')
         // 세션에 인증 정보 저장
         req.session.userid = userid;
         req.session.name = name;
-        return res.render('login_res', {error: false, name: name});
+
+    // 추가 기능: 로그인 성공 후 아이디 저장 여부 확인
+    return res.render('login_res', {
+        error: false,
+        name: name,
+        userid: userid
+    });
     } catch(err) {
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');
@@ -81,6 +95,19 @@ router.route('/info')
         return res.status(401).send('로그인이 필요합니다.');
     }
     return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
+});
+
+// 추가 기능: 세션 삭제를 통한 로그아웃
+router.post('/logout', (req, res)=>{
+    req.session.destroy((err)=>{
+        if(err) {
+            console.error('로그아웃 오류:', err);
+            return res.status(500).send('로그아웃 오류');
+        }
+
+        res.clearCookie('connect.sid');
+        return res.redirect('/users/login');
+    });
 });
 
 module.exports = router;

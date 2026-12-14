@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 145">
+
+    <!-- 배경 원 -->
+    <circle cx="303" cy="96" r="91" fill="#9DCCE0"/>
+
+    <!-- 종이비행기 이동 경로 -->
+    <path d="M6 120C110 96 140 13 170 58S96 112 130 75Q167 38 250 92"
+          fill="none"
+          stroke="#387DA1"
+          stroke-width="2"
+          stroke-dasharray="6 7"/>
+
+    <!-- 종이비행기 본체 -->
+    <path d="M212 64L352 20 290 119 264 81Z"
+          fill="#FFFFFF"/>
+
+    <!-- 종이비행기 안쪽 -->
+    <path d="M264 81L352 20 275 95 259 111Z"
+          fill="#294D6B"/>
+
+    <!-- 종이비행기 그림자 -->
+    <path d="M259 111L275 95 283 105Z"
+          fill="#4996BC"/>
+
+    <!-- 반짝이는 장식 -->
+    <path d="M68 32h16m-8-8v16m294 66h18m-9-9v18"
+          stroke="#FFFFFF"
+          stroke-width="4"/>
+
+</svg>

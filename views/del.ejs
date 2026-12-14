@@ -1,16 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글삭제</title>
+    <title>글삭제 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/notification.css">
 </head>
 <body>
-    <h1>글삭제</h1>
-    <form name="del" action="" method="post">
-        <p>정말 삭제하시겠습니까?</p>
-        <input type="reset" onclick="history.go(-1)" value="취소">
-        <input type="submit" value="삭제">
-    </form>
+    <%- include('header') %>
+
+    <main class="compact">
+        <form class="card" name="del" action="" method="post">
+
+            <small>자유게시판</small>
+            <h1>글삭제</h1>
+
+            <p>정말 게시글을 삭제하시겠습니까?</p>
+            <p>삭제된 게시글은 복구할 수 없습니다.</p>
+
+            <div class="actions">
+                <button type="reset" class="btn pale"
+                        onclick="history.go(-1)">
+                    취소
+                </button>
+
+                <button type="submit" class="btn danger">
+                    삭제
+                </button>
+            </div>
+
+        </form>
+    </main>
 </body>
 </html>

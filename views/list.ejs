@@ -1,53 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>게시판</title>
+    <title>자유게시판 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/notification.css">
+    <link rel="stylesheet" href="/css/photos.css">
 </head>
-<style>
-    table { width: 600px; }
-</style>
 <body>
-    <h1>게시판</h1>
-    <table>
-        <tr>
-            <th>글번호</th>
-            <th>작성자</th>
-            <th>제 목</th>
-            <th>작성일</th>
-            <th>조회</th>
-        </tr>
-        <% for(let i = 0 ; i < rows.length ; i++ ) {
-            let row = rows[i];
+    <%- include('header') %>
+    <main>
+        <section class="banner">
+            <small>CAMPUS BOARD</small>
+            <h1>자유게시판</h1>
+        </section>
+        <%
+            const allQuery = new URLSearchParams(searchQuery);
+            allQuery.delete('mine');
+            const myQuery = new URLSearchParams(searchQuery);
+            myQuery.set('mine','1');
+            const resetQuery = new URLSearchParams(searchQuery);
+            resetQuery.delete('keyword');
+            resetQuery.delete('type');
+            const suffix = '?page=' + page + (searchQuery ? '&' + searchQuery : '');
         %>
-        <tr>
-            <td><%= row.idx %></td>
-            <td><%= row.userid %></td>
-            <td><a href="/board/view/<%= row.idx %>"><%= row.title %></a></td>
-            <td><%= row.reg_date %></td>
-            <td><%= row.hit %></td>
-        </tr>
-        <% } %>
-    </table>
-    <%
-        let prev = page-1;
-        let next = page+1;
-    %>
-    <table>
-        <tr>
-            <td width="33%">
-                <% if( prev >= 0 ) { %>
-                <a href="/board/list/<%= prev %>">[이전]</a>
-                <% } %>
-            </td>
-            <td></td>
-            <td width="33%">
-                <% if( next < totalPage ) { %>
-                <a href="/board/list/<%= next %>">[다음]</a>
-                <% } %>
-            </td>
-        </tr>
-    </table>
+        <div class="board-toolbar">
+            <div class="board-tabs">
+                <a href="/board/list<%= allQuery.toString() ? '?' + allQuery : '' %>"
+                   class="board-tab <%= !mine ? 'active' : '' %>">전체 글 <span><%= allCount %></span></a>
+                <a href="/board/list?<%= myQuery.toString() %>"
+                   class="board-tab <%= mine ? 'active' : '' %>">내가 쓴 글 <span><%= myCount %></span></a>
+            </div>
+            <div class="board-controls">
+                <form action="/board/list" method="get" class="sort-form">
+                    <input type="hidden" name="type" value="<%= type %>">
+                    <input type="hidden" name="keyword" value="<%= keyword %>">
+                    <input type="hidden" name="mine" value="<%= mine ? '1' : '0' %>">
+                    <select name="sort" class="sort-select" aria-label="게시글 정렬" onchange="this.form.submit()">
+                        <% for(const [key,label] of Object.entries({latest:'최신순',oldest:'오래된순',high:'조회수 높은순',low:'조회수 낮은순'})) { %>
+                            <option value="<%= key %>" <%= sort === key ? 'selected' : '' %>><%= label %></option>
+                        <% } %>
+                    </select>
+                </form>
+                <a class="write-btn" href="/board/write<%= suffix %>">＋ 글쓰기</a>
+            </div>
+        </div>
+        <div class="board-search">
+            <form class="search-form" action="/board/list" method="get">
+                <input type="hidden" name="mine" value="<%= mine ? '1' : '0' %>">
+                <input type="hidden" name="sort" value="<%= sort %>">
+                <select name="type" class="search-select" aria-label="검색 조건">
+                    <% for(const [key,label] of Object.entries({title:'제목',content:'내용',userid:'작성자',all:'제목+내용'})) { %>
+                        <option value="<%= key %>" <%= type === key ? 'selected' : '' %>><%= label %></option>
+                    <% } %>
+                </select>
+                <input type="search" name="keyword" class="search-input" placeholder="검색어를 입력하세요"
+                       aria-label="검색어" value="<%= keyword %>">
+                <button type="submit" class="btn search-btn">검색</button>
+            </form>
+        </div>
+        <div class="card posts">
+            <% if(keyword) { %>
+                <div class="search-info">
+                    <span>'<%= keyword %>' 검색 결과 <%= totalCount %>개</span>
+                    <a href="/board/list<%= resetQuery.toString() ? '?' + resetQuery : '' %>" class="search-reset">
+                        <%= mine ? '내 글 전체 보기' : '전체 글 보기' %>
+                    </a>
+                </div>
+            <% } %>
+            <table>
+                <thead>
+                    <tr><th>글번호</th><th>제목</th><th>작성자</th><th>작성일</th><th>조회</th></tr>
+                </thead>
+                <tbody>
+                    <% for (const row of rows) { %>
+                        <tr>
+                            <td><%= row.idx %></td>
+                            <td>
+                                <a href="/board/view/<%= row.idx %><%= suffix %>">
+                                    <%= row.title %>
+                                
+                                    <% if(Number(row.hasImage)) { %>
+                                        <svg class="photo-icon" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor" stroke-width="1.8" role="img" aria-label="사진 첨부">
+                                            <title>사진 첨부</title>
+                                            <rect x="2" y="3" width="20" height="18" rx="4"/>
+                                            <circle cx="8" cy="9" r="2"/>
+                                            <path d="M3 18l5-5 3 3 6-6 5 5"/>
+                                        </svg>
+                                    <% } %>
+                                    <% if(row.commentCount > 0) { %>
+                                        <span class="list-comment-count">[<%= row.commentCount %>]</span>
+                                    <% } %>
+                                </a>
+                            </td>
+                            <td><%= row.userid %></td>
+                            <td><%= String(row.reg_date).slice(0,10) %></td>
+                            <td><%= row.hit %></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+            <% if(!rows.length) { %>
+                <div class="empty-result"><p><%= keyword ? '검색 결과가 없습니다.' : mine ? '아직 작성한 게시글이 없습니다.' : '아직 작성된 게시글이 없습니다.' %></p></div>
+            <% } %>
+        </div>
+        <%
+            const start = Math.floor(page / 5) * 5;
+            const end = Math.min(start + 5, totalPage);
+            const query = searchQuery ? '?' + searchQuery : '';
+        %>
+        <div class="pages">
+            <% if(page > 0) { %>
+                <a href="/board/list/<%= page - 1 %><%= query %>">이전</a>
+            <% } %>
+            <% for(let i = start; i < end; i++) { %>
+                <a href="/board/list/<%= i %><%= query %>" class="<%= i === page ? 'current' : '' %>"><%= i+1 %></a>
+            <% } %>
+            <% if(page + 1 < totalPage) { %>
+                <a href="/board/list/<%= page + 1 %><%= query %>">다음</a>
+            <% } %>
+        </div>
+    </main>
 </body>
 </html>

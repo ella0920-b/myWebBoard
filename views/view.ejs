@@ -1,48 +1,156 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글보기</title>
+    <title>글보기 | su:on</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/notification.css">
+    <link rel="stylesheet" href="/css/photos.css">
 </head>
-<style>
-    table { width: 500px; }
-</style>
 <body>
-    <h1>글보기</h1>
     
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><%= row.userid %></td>
-            </tr>
-             <tr>
-                <td>제목</td>
-                <td><%= row.title %></td>
-            </tr>
-             <tr>
-                <td>작성일</td>
-                <td><%= row.reg_date %></td>
-            </tr>
-             <tr>
-                <td>조회</td>
-                <td><%= row.hit %></td>
-            </tr>
-             <tr>
-                <td>내용</td>
-                <!-- %= 을 %-로 수정하면 html 출력-->
-                 <!--%- include('file') % -->
-                <td><%- row.content %></td>
-             </tr>
-        </table>
-        <table>
-            <tr>
-                <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
-                <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
-            </tr>
-            <tr>
-                <td colspan="2"><a href="/board/list">[목록]</a></td>
-            </tr>
-        </table>
+<%- include('header') %>
+    <main class="medium">
+        <article class="card">
+            <small>자유게시판</small>
+            <h1><%= row.title %></h1>
+            <div class="meta">
+                <b><%= row.userid %></b>
+                &nbsp; | &nbsp; <%= row.reg_date %>
+                &nbsp; | &nbsp; 조회 <%= row.hit %>
+            </div>
+            <div class="content"><%= String(row.content || '').replace(/<br>/g, '\n') %></div>
+
+            <% if(images.length) { %>
+                <div class="photo-gallery">
+                    <% images.forEach((image, i) => { %>
+                        <a href="/board/image/<%= image.idx %>" aria-label="첨부 사진 <%= i+1 %> 확대">
+                            <img src="/board/image/<%= image.idx %>" alt="첨부 사진 <%= i+1 %>">
+                        </a>
+                    <% }); %>
+                </div>
+                <dialog class="photo-viewer" aria-label="사진 확대">
+                    <button type="button" aria-label="닫기">×</button>
+                    <img alt="확대한 사진">
+                </dialog>
+                <script>
+                    const viewer = document.querySelector('.photo-viewer');
+                    document.querySelectorAll('.photo-gallery a').forEach(link => {
+                        link.onclick = event => {
+                            event.preventDefault();
+                            viewer.querySelector('img').src = link.href;
+                            viewer.showModal();
+                        };
+                    });
+                    viewer.onclick = () => viewer.close();
+                </script>
+            <% } %>
+            <div class="actions">
+                <a class="btn pale" href="/board/list/<%= page %><%= searchQuery ? '?' + searchQuery : '' %>">목록</a>
+                <% if(userid && userid === row.userid) { %>
+                    <a class="btn" href="/board/edit/<%= row.idx %>?page=<%= page %><%= searchQuery ? '&' + searchQuery : '' %>">수정</a>
+                    <a class="btn danger" href="/board/del/<%= row.idx %>">삭제</a>
+                <% } %>
+            </div>
+        </article>
+        <section class="card comment-card">
+            <h2 class="comment-title">댓글 <span id="commentCount"><%= comments.length %></span></h2>
+            <div id="commentList">
+                <% for(const comment of comments) { %>
+                    <div class="comment-item" id="comment-<%= comment.idx %>">
+                        <div class="comment-header">
+                            <div class="comment-info">
+                                <strong><%= comment.userid %></strong>
+                                <span><%= comment.reg_date %></span>
+                            </div>
+                            <% if(userid === comment.userid) { %>
+                                <button type="button" class="comment-delete" data-id="<%= comment.idx %>">삭제</button>
+                            <% } %>
+                        </div>
+                        <div class="comment-content"><%= comment.content %></div>
+                    </div>
+                <% } %>
+            </div>
+            <p class="comment-empty" id="emptyComment" <%= comments.length ? 'hidden' : '' %>>아직 작성된 댓글이 없습니다.</p>
+            <form id="commentForm" class="comment-form" action="/board/comment/<%= row.idx %>" method="post">
+                <div class="comment-writer"><%= userid %></div>
+                <textarea name="content" id="commentContent" placeholder="댓글을 입력하세요."
+                          aria-label="댓글 내용" maxlength="500" required></textarea>
+                <div class="comment-bottom">
+                    <span id="commentLength">0 / 500</span>
+                    <button type="submit" class="btn comment-submit">댓글 등록</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <script>
+        const commentForm = document.getElementById('commentForm');
+        const commentContent = document.getElementById('commentContent');
+        const commentList = document.getElementById('commentList');
+        const commentCount = document.getElementById('commentCount');
+        const commentLength = document.getElementById('commentLength');
+        const emptyComment = document.getElementById('emptyComment');
+
+        commentContent.oninput = () => {
+            commentLength.textContent = commentContent.value.length + ' / 500';
+        };
+
+        function updateCommentCount() {
+            const count = commentList.children.length;
+            commentCount.textContent = count;
+            emptyComment.hidden = count > 0;
+        }
+
+        function addComment(comment) {
+            const item = document.createElement('div');
+            item.className = 'comment-item';
+            item.id = 'comment-' + comment.idx;
+            item.innerHTML = '<div class="comment-header"><div class="comment-info"><strong></strong> <span></span></div><button type="button" class="comment-delete">삭제</button></div><div class="comment-content"></div>';
+            item.querySelector('strong').textContent = comment.userid;
+            item.querySelector('span').textContent = comment.reg_date;
+            item.querySelector('button').dataset.id = comment.idx;
+            item.querySelector('.comment-content').textContent = comment.content;
+            commentList.append(item);
+            updateCommentCount();
+        }
+
+        commentForm.onsubmit = async event => {
+            event.preventDefault();
+            const content = commentContent.value.trim();
+            if (!content) return alert('댓글 내용을 입력해주세요.');
+            const button = commentForm.querySelector('button');
+            button.disabled = true;
+            try {
+                const response = await fetch(commentForm.action, {
+                    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({content})
+                });
+                if(response.redirected) return location.assign('/users/login');
+                const data = await response.json();
+                if(!response.ok) return alert(data.message);
+                addComment(data.comment);
+                commentContent.value = '';
+                commentLength.textContent = '0 / 500';
+            } catch {
+                alert('댓글 등록 중 오류가 발생했습니다.');
+            } finally { button.disabled = false; }
+        };
+
+        commentList.onclick = async event => {
+            const button = event.target.closest('.comment-delete');
+            if(!button || !confirm('댓글을 삭제하시겠습니까?')) return;
+            button.disabled = true;
+            try {
+                const response = await fetch('/board/comment/delete/' + button.dataset.id, {method:'POST'});
+                if(response.redirected) return location.assign('/users/login');
+                const data = await response.json();
+                if(!response.ok) return alert(data.message);
+                button.closest('.comment-item').remove();
+                updateCommentCount();
+            } catch {
+                alert('댓글 삭제 중 오류가 발생했습니다.');
+            } finally { button.disabled = false; }
+        };
+    </script>
 </body>
 </html>

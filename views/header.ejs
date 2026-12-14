@@ -1,0 +1,24 @@
+<header>
+    <nav>
+        <a class="logo" href="/">su<span>:</span>on</a>
+
+        <div class="user-menu">
+            <span class="user-name">
+                <%= name %>님
+            </span>
+
+            <div id="suonAlerts"
+                 data-page="<%= typeof page !== 'undefined' ? page : returnPage %>"
+                 data-query="<%= searchQuery %>">
+            </div>
+
+            <script src="/js/notification.js" defer></script>
+
+            <form action="/users/logout" method="post">
+                <button type="submit" class="logout-btn">
+                    로그아웃
+                </button>
+            </form>
+        </div>
+    </nav>
+</header>

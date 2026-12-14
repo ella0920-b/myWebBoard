@@ -1,0 +1,49 @@
+/* 추가 기능 ⑩: 댓글 알림 메뉴와 선택한 댓글 강조 */
+#suonAlerts { position:relative; color:white; flex-shrink:0 }
+#suonAlerts [hidden] { display:none }
+#suonAlerts .bell {
+    display:grid; place-items:center; width:38px; height:38px;
+    color:white; border-radius:50%; position:relative;
+}
+#suonAlerts .bell:hover, #suonAlerts .bell[aria-expanded="true"] { background:#ffffff1f }
+#suonAlerts .bell-count {
+    position:absolute; top:-2px; right:-4px; min-width:19px; border-radius:16px;
+    background:#cf394e; color:white; font:bold 11px/19px Arial; padding:0 4px;
+}
+#alertBox {
+    position:absolute; top:calc(100% + 12px); right:-66px; width:min(370px,92vw);
+    border:1px solid #dfe6ee; background:white; color:#1d233b; z-index:100;
+    border-radius:16px; box-shadow:0 16px 45px #172d4b26; overflow:hidden;
+    font-size:14px; font-weight:400;
+}
+.alert-top { display:flex; align-items:center; justify-content:space-between; padding:17px 20px }
+.alert-top strong { font-size:18px }
+.alert-top button { color:#21638b; font-weight:700; font-size:13px }
+.alert-top button:disabled { color:#788899; cursor:default }
+.alert-status:not(:empty) { padding:28px 18px; text-align:center; color:#55697e }
+.alert-items { max-height:min(410px,60vh); overflow:auto; overscroll-behavior:contain }
+.alert-row {
+    display:grid; gap:4px; width:100%; padding:16px 18px 16px 30px;
+    position:relative; text-align:left; border-top:1px solid #e0eaf1; background:white;
+}
+.alert-row.unread { background:#eef7fc }
+.alert-row.unread::before {
+    content:""; position:absolute; top:23px; left:13px;
+    width:7px; height:7px; background:#337aa2; border-radius:50%;
+}
+.alert-row:hover { background:#deeff9 }
+.alert-row span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; color:#415f75 }
+.alert-row time { font-size:12px; color:#586e80 }
+.alert-row:focus-visible { outline-offset:-3px }
+.comment-item:target {
+    scroll-margin-top:80px; background:#e7f5fc; border-radius:10px;
+    padding-inline:16px; box-shadow:inset 3px 0 #4996bc;
+}
+@media(max-width:680px) {
+    #suonAlerts { position:static }
+    header nav { position:relative }
+    #alertBox { top:100%; right:0; max-width:100% }
+    .user-menu { min-width:0 }
+    .user-menu .user-name { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+    .user-menu form { flex-shrink:0 }
+}
